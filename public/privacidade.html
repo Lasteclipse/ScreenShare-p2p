@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacidade · StreamaPraMim</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <meta name="theme-color" content="#0f1115">
+  <style>
+    :root { --bg: #0f1115; --panel: #181b22; --line: #2a2f3a; --text: #e8eaf0; --muted: #8b93a7; --accent: #7c5cff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+    a { color: var(--accent); }
+    h1 { font-size: 28px; margin: 8px 0 4px; }
+    h2 { font-size: 18px; margin: 32px 0 8px; }
+    p, li { color: var(--text); }
+    ul { padding-left: 20px; }
+    li { margin: 4px 0; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-top: 20px; }
+    .box ul { margin: 0; }
+    .back { display: inline-block; margin-bottom: 8px; text-decoration: none; }
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">← Voltar para o StreamaPraMim</a>
+  <h1>Privacidade</h1>
+  <p class="muted">Última atualização: 11 de novembro de 2026</p>
+
+  <div class="box">
+    <strong>Resumo</strong>
+    <ul>
+      <li>Não pedimos cadastro, e-mail nem senha.</li>
+      <li>A sua tela, câmera e áudio <b>não passam pelo nosso servidor</b> e <b>não são gravados</b>.</li>
+      <li>Guardamos só estatísticas anônimas de uso, por até 90 dias.</li>
+      <li>No momento o site não exibe anúncios de terceiros.</li>
+    </ul>
+  </div>
+
+  <h2>1. O que você compartilha</h2>
+  <p>A transmissão de tela, câmera e áudio vai <b>direto do seu navegador para o das pessoas na sala</b> (tecnologia WebRTC, ponto a ponto, criptografada). O nosso servidor só ajuda os navegadores a se encontrarem; ele não recebe, não vê e não grava o conteúdo.</p>
+  <p>Só compartilhe o link da sala com quem você confia: qualquer pessoa com o link pode entrar e assistir.</p>
+
+  <h2>2. Seu nome</h2>
+  <p>O nome que você digita fica salvo <b>no seu próprio navegador</b>, para você não precisar digitar de novo. Enquanto você está numa sala, ele é enviado ao servidor para aparecer na lista de pessoas; quando você sai, o servidor esquece. O nome não é guardado em nenhum histórico.</p>
+
+  <p><b>Chat da sala:</b> as mensagens passam pelo nosso servidor para chegar às outras pessoas e ficam <b>só na memória</b> enquanto a sala existe (as últimas 50, para quem entrar depois ver). Quando todo mundo sai, elas são apagadas. Nada do chat é gravado em disco.</p>
+
+  <h2>3. Estatísticas de uso</h2>
+  <p>Para saber se o site está sendo usado e de onde as pessoas vêm, o seu navegador recebe um <b>código aleatório</b> (não tem relação com você nem com o seu aparelho). Com ele guardamos, por até <b>90 dias</b>:</p>
+  <ul>
+    <li>o dia em que o site foi aberto e se você entrou numa sala;</li>
+    <li>a origem da visita, quando o link tem uma marcação como <code>?ref=insta</code>;</li>
+    <li>se o acesso foi pelo celular ou pelo computador, qual navegador (Chrome, Edge…) e se você chegou pelo link de uma sala que alguém mandou;</li>
+    <li>quantas salas foram criadas, se tiveram mais de uma pessoa, quanto tempo duraram e quanto tempo de tela foi transmitido;</li>
+    <li>quantas transmissões foram iniciadas, o número máximo de pessoas online ao mesmo tempo e quais botões da tela "Você está no celular" foram usados.</li>
+  </ul>
+  <p>Não guardamos o seu IP, nome, sala ou o que foi transmitido nessas estatísticas.</p>
+
+  <h2>4. O que fica salvo no seu navegador</h2>
+  <p>Usamos o armazenamento local do navegador (parecido com cookies) apenas para lembrar: seu nome, o código aleatório de estatística, volume de cada pessoa, qualidade escolhida, layout e tamanho da tela. Você pode apagar tudo limpando os dados do site nas configurações do navegador.</p>
+
+  <h2>5. Conexão entre as pessoas</h2>
+  <p>Como a transmissão é direta entre navegadores, o <b>endereço IP</b> de cada participante fica visível tecnicamente para os outros navegadores da sala, como em uma chamada de vídeo. Para estabelecer a conexão, os navegadores também consultam servidores STUN públicos do Google, que veem o IP no momento da consulta.</p>
+
+  <h2>6. Anúncios</h2>
+  <p>No momento o site <b>não exibe anúncios de terceiros</b> e não carrega scripts de rastreamento de outras empresas. Se isso mudar, esta página será atualizada antes.</p>
+
+  <h2>7. Onde os dados ficam</h2>
+  <p>O servidor fica no provedor escolhido por quem hospeda este site. Não vendemos nem repassamos as estatísticas a ninguém.</p>
+
+  <h2>8. Seus direitos</h2>
+  <p>Pela LGPD (Lei 13.709/2018), você pode pedir informações sobre os dados tratados ou a exclusão deles. Como as estatísticas são anônimas, o jeito mais simples é limpar os dados do site no seu navegador: o código aleatório some e não há mais como associá-lo a você.</p>
+
+  <!-- 9. Contato: adicionar quando houver um e-mail ou perfil do projeto -->
+</main>
+</body>
+</html>

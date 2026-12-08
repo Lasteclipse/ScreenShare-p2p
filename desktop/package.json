@@ -1,0 +1,61 @@
+{
+  "name": "streamapramim-desktop",
+  "productName": "StreamaPraMim",
+  "version": "1.1.0",
+  "description": "StreamaPraMim para Windows: transmita qualquer janela com som",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:audio": "dotnet publish appaudio -c Release -o build/appaudio",
+    "dist": "npm run build:audio && electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "StreamaPraMim",
+  "build": {
+    "appId": "app.streamapramim.desktop",
+    "productName": "StreamaPraMim",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "picker-preload.js",
+      "picker.html",
+      "offline.html",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "artifactName": "StreamaPraMim-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "StreamaPraMim",
+      "runAfterFinish": true
+    },
+    "protocols": [
+      {
+        "name": "StreamaPraMim",
+        "schemes": [
+          "streamapramim"
+        ]
+      }
+    ],
+    "extraResources": [
+      {
+        "from": "build/appaudio/appaudio.exe",
+        "to": "appaudio.exe"
+      }
+    ]
+  }
+}

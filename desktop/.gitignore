@@ -1,0 +1,5 @@
+node_modules/
+dist/
+build/appaudio/
+appaudio/bin/
+appaudio/obj/

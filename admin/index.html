@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>StreamaPraMim · Admin</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <style>
+    :root {
+      --bg: #0f1115; --panel: #181b22; --line: #2a2f3a; --text: #e8eaf0; --muted: #8b93a7;
+      --accent: #7c5cff; --good: #2fbf71; --warn: #f0a020; --bad: #ff5c7a;
+    }
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; }
+    header h1 { margin: 0; font-size: 17px; }
+    #updated { color: var(--muted); font-size: 12px; }
+    #updated.stale { color: var(--bad); }
+    main { padding: 20px; max-width: 1200px; margin: 0 auto; display: grid; gap: 24px; }
+    h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+    .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+    .tile .k { color: var(--muted); font-size: 12px; }
+    .tile .v { font-size: 28px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .tile .s { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .meter { height: 6px; border-radius: 3px; background: var(--line); margin-top: 8px; overflow: hidden; }
+    .meter > i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+    .meter.warn > i { background: var(--warn); }
+    .meter.bad > i { background: var(--bad); }
+    .flag { font-size: 12px; margin-top: 4px; }
+    .flag.warn { color: var(--warn); }
+    .flag.bad { color: var(--bad); }
+    table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    th { color: var(--muted); font-weight: 500; font-size: 12px; }
+    td.n, th.n { text-align: right; }
+    tr:last-child td { border-bottom: 0; }
+    .live { font-size: 11px; font-weight: 700; background: #ff3b3b; color: #fff; border-radius: 4px; padding: 1px 6px; margin-left: 6px; }
+    .empty { color: var(--muted); padding: 14px; background: var(--panel); border: 1px dashed var(--line); border-radius: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { background: var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; }
+    /* Gráfico de barras: visitantes por dia (uma série só) */
+    .chart { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 16px 8px; }
+    .bars { display: flex; align-items: flex-end; gap: 2px; height: 140px; border-bottom: 1px solid var(--line); }
+    .bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; position: relative; cursor: default; }
+    .bar > i { display: block; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 2px; }
+    .bar:hover > i { filter: brightness(1.25); }
+    .bar .tip { display: none; position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); background: #000; border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; white-space: nowrap; font-size: 12px; z-index: 2; }
+    .bar:hover .tip { display: block; }
+    .xlabels { display: flex; gap: 2px; color: var(--muted); font-size: 11px; margin-top: 4px; }
+    .xlabels span { flex: 1; text-align: center; }
+    .note { color: var(--muted); font-size: 12px; }
+    .pct { color: var(--muted); font-size: 11px; margin-left: 4px; }
+    .funnel td.n { white-space: nowrap; }
+    /* Tabelas largas rolam de lado sem empurrar a página */
+    #days, #refs, #rooms { overflow-x: auto; border-radius: 10px; }
+    #days table, #refs table { min-width: 640px; }
+    main > section { min-width: 0; }
+    code { background: var(--line); padding: 1px 6px; border-radius: 4px; }
+    @media (max-width: 640px) { main { padding: 12px; } .tile .v { font-size: 22px; } .hide-sm { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📊 StreamaPraMim · Painel</h1>
+    <span id="updated">carregando…</span>
+  </header>
+  <main>
+    <section>
+      <h2>Agora</h2>
+      <div class="tiles" id="now"></div>
+    </section>
+
+    <section>
+      <h2>Salas abertas</h2>
+      <div id="rooms"></div>
+    </section>
+
+    <section>
+      <h2>Máquina (streamapramim · BV1-1-10)</h2>
+      <div class="tiles" id="machine"></div>
+      <p class="note">O site fica no ar 24 horas.</p>
+    </section>
+
+    <section>
+      <h2>Salas (últimos 14 dias)</h2>
+      <div class="tiles" id="roomstats"></div>
+      <p class="note">"Com convidado" = chegou alguém além de quem criou (a sala foi usada de verdade). Contagem de salas começou em 11/11.</p>
+    </section>
+
+    <section>
+      <h2>Tela do celular (últimos 14 dias)</h2>
+      <div class="tiles" id="gatestats"></div>
+      <p class="note">Quem abre pelo celular sem convite (ex.: anúncio) vê "Você está no celular: abra no PC". "Voltaram pelo PC" = abriram o link <code>…-pc</code> (ex.: <code>insta-pc</code>) no computador.</p>
+    </section>
+
+    <section>
+      <h2>Pessoas por dia (últimos 14 dias)</h2>
+      <div class="chart">
+        <div class="bars" id="bars"></div>
+        <div class="xlabels" id="xlabels"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Detalhe por dia</h2>
+      <div id="days"></div>
+    </section>
+
+    <section>
+      <h2>De onde vieram</h2>
+      <div id="refs"></div>
+      <p class="note">Funil de quem chegou por cada origem (desde o começo; "Criaram sala", "Transmitiram", "Sala c/ convidado" e "No celular" contam a partir de 11/11). Divulgue com <code>https://streamapramim.duckdns.org/?ref=insta</code> (troque por <code>google</code>, <code>tiktok</code>, <code>discord</code>…). "Voltaram" = apareceram em mais de um dia.</p>
+    </section>
+
+    <section>
+      <h2>Navegadores (últimos 14 dias)</h2>
+      <div id="browsers"></div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const gb = (b) => (b / 1024 ** 3).toFixed(1).replace('.', ',') + ' GB';
+    const mb = (b) => Math.round(b / 1024 ** 2) + ' MB';
+    const num = (n, d = 1) => Number(n).toFixed(d).replace('.', ',');
+    const dur = (s) => {
+      s = Math.floor(s);
+      const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+      return d ? `${d}d ${h}h` : h ? `${h}h ${m}min` : `${m}min`;
+    };
+    const since = (t) => dur((Date.now() - t) / 1000);
+    const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+    const mins = (m) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}min` : `${m}min`);
+    const sum = (arr, k) => arr.reduce((n, x) => n + (x[k] || 0), 0);
+    const level = (pct) => (pct >= 90 ? 'bad' : pct >= 75 ? 'warn' : '');
+
+    function tile(k, v, s = '', pct = null, flag = '') {
+      const lv = pct == null ? '' : level(pct);
+      return `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}
+        ${pct == null ? '' : `<div class="meter ${lv}"><i style="width:${Math.min(100, pct)}%"></i></div>`}
+        ${lv ? `<div class="flag ${lv}">${lv === 'bad' ? '⚠ Crítico' : '⚠ Alto'}${flag ? ' — ' + flag : ''}</div>` : ''}</div>`;
+    }
+
+    function render(d) {
+      const t = d.days[d.days.length - 1];
+      $('#now').innerHTML =
+        tile('Online agora', d.live.online, `pico hoje: ${t.peakPeople}`) +
+        tile('Transmitindo agora', d.live.sharing, `pico hoje: ${t.peakSharing}`) +
+        tile('Câmeras ligadas', d.live.cameras || 0, `${t.cameras || 0} ligadas hoje`) +
+        tile('Microfones ligados', d.live.mics || 0, `${t.mics || 0} ligados hoje`) +
+        tile('Salas abertas', d.live.rooms) +
+        tile('Pessoas hoje', t.visitors, `${t.newVisitors} novas · ${t.returning} voltaram`) +
+        tile('Entraram numa sala hoje', t.joined, `${t.streams} transmissões iniciadas`) +
+        tile('Salas criadas hoje', t.roomsCreated, `${t.roomsWithGuests} com convidado`) +
+        tile('Tempo transmitido hoje', mins(t.streamMinutes), `${t.streamers} pessoas transmitiram`) +
+        tile('Pelo celular hoje', `${pctOf(t.mobile, t.visitors)}%`, `${t.invited} chegaram por convite`);
+
+      // Salas nos últimos 14 dias
+      const created = sum(d.days, 'roomsCreated'), guests = sum(d.days, 'roomsWithGuests'), ended = sum(d.days, 'roomsEnded');
+      $('#roomstats').innerHTML =
+        tile('Salas criadas', created, `média ${num(created / d.days.length)} por dia`) +
+        tile('Com convidado', `${pctOf(guests, created)}%`, `${guests} de ${created} salas`) +
+        tile('Duração média', ended ? mins(Math.round(sum(d.days, 'roomMinutes') / ended)) : '—', 'de cada sala aberta') +
+        tile('Pessoas por sala', ended ? num(sum(d.days, 'roomPeople') / ended) : '—', 'média do máximo ao mesmo tempo') +
+        tile('Tempo transmitido', mins(sum(d.days, 'streamMinutes')), `${sum(d.days, 'streams')} transmissões`) +
+        tile('Salas com senha', sum(d.days, 'passwordRooms'), `${sum(d.days, 'invited')} pessoas chegaram por convite`);
+
+      // Tela do celular: quantos viram e o que fizeram
+      const ev = (k) => d.days.reduce((n, x) => n + (x.events?.[k] || 0), 0);
+      const seen = ev('gate_view');
+      const backPc = d.refs.filter((r) => r.ref.endsWith('-pc'));
+      const back = backPc.reduce((n, r) => n + r.people, 0);
+      $('#gatestats').innerHTML =
+        tile('Viram a tela', seen, 'pessoas no celular sem convite') +
+        tile('Mandaram no WhatsApp', ev('gate_wa'), `${pctOf(ev('gate_wa'), seen)}% de quem viu`) +
+        tile('Copiaram / e-mail', ev('gate_copy') + ev('gate_mail'), `${ev('gate_copy')} copiaram · ${ev('gate_mail')} e-mail`) +
+        tile('Entraram mesmo assim', ev('gate_enter'), `${pctOf(ev('gate_enter'), seen)}% de quem viu`) +
+        tile('Voltaram pelo PC', back, backPc.length ? backPc.map((r) => `${esc(r.ref)}: ${r.people}`).join(' · ') : 'ainda ninguém');
+
+      $('#rooms').innerHTML = d.live.list.length
+        ? `<table><tr><th>Sala</th><th class="n">Pessoas</th><th>Quem</th></tr>${d.live.list
+            .map((r) => `<tr><td>${esc(r.name)}${r.locked ? " 🔒" : ""}</td><td class="n">${r.people.length}</td><td><div class="chips">${r.people
+              .map((p) => `<span class="chip" title="há ${since(p.since)}">${esc(p.name)}${p.sharing ? '<span class="live">AO VIVO</span>' : ''}${p.camera ? ' 📷' : ''}${p.mic ? ' 🎤' : ''}${p.reconnecting ? ' ⏳ reconectando' : ''}</span>`)
+              .join('')}</div></td></tr>`)
+            .join('')}</table>`
+        : '<div class="empty">Nenhuma sala aberta agora.</div>';
+
+      const m = d.machine;
+      const memUsed = m.memTotal - m.memFree;
+      const memPct = (memUsed / m.memTotal) * 100;
+      const cpuPct = (m.load[0] / m.cpus) * 100;
+      const diskPct = m.disk ? ((m.disk.total - m.disk.free) / m.disk.total) * 100 : null;
+      $('#machine').innerHTML =
+        tile('Processador (1 min)', `${Math.round(cpuPct)}%`, `carga ${num(m.load[0], 2)} · ${m.cpus} vCPU`, cpuPct, 'muita gente conectada?') +
+        tile('Memória', `${Math.round(memPct)}%`, `${gb(memUsed)} de ${gb(m.memTotal)}`, memPct, 'considere a BV1-2-10') +
+        (m.disk ? tile('Disco', `${Math.round(diskPct)}%`, `${gb(m.disk.total - m.disk.free)} de ${gb(m.disk.total)}`, diskPct, 'limpe logs') : '') +
+        (m.net?.rxMbps != null
+          ? tile('Rede agora', `${num(m.net.txMbps)} Mbps`, `enviando · recebendo ${num(m.net.rxMbps)} Mbps`)
+          : tile('Rede', '—', 'calculando…')) +
+        tile('Máquina ligada há', dur(m.uptime), `site no ar há ${dur(d.app.uptime)}`) +
+        tile('App (Node)', mb(d.app.rss), `${d.app.node} · ${esc(m.host)}`);
+
+      // Gráfico: pessoas diferentes por dia
+      const max = Math.max(1, ...d.days.map((x) => x.visitors));
+      $('#bars').innerHTML = d.days
+        .map((x) => `<div class="bar"><i style="height:${(x.visitors / max) * 100}%"></i><span class="tip">${x.day.slice(8)}/${x.day.slice(5, 7)}: ${x.visitors} pessoas · ${x.joined} entraram · pico ${x.peakPeople} online</span></div>`)
+        .join('');
+      $('#xlabels').innerHTML = d.days.map((x, i) => `<span>${i % 2 === d.days.length % 2 ? '' : x.day.slice(8)}</span>`).join('');
+
+      $('#days').innerHTML = `<table><tr><th>Dia</th><th class="n">Pessoas</th><th class="n hide-sm">Novas</th><th class="n hide-sm">Voltaram</th><th class="n">Celular</th><th class="n hide-sm">Convite</th><th class="n">Entraram</th><th class="n">Salas</th><th class="n">C/ convidado</th><th class="n hide-sm">Transmissões</th><th class="n hide-sm">Tempo transmitido</th><th class="n hide-sm">Pico online</th></tr>${[...d.days]
+        .reverse()
+        .map((x) => `<tr><td>${x.day.slice(8)}/${x.day.slice(5, 7)}</td><td class="n">${x.visitors}</td><td class="n hide-sm">${x.newVisitors}</td><td class="n hide-sm">${x.returning}</td><td class="n">${pctOf(x.mobile, x.visitors)}%</td><td class="n hide-sm">${x.invited}</td><td class="n">${x.joined}</td><td class="n">${x.roomsCreated}</td><td class="n">${x.roomsWithGuests}</td><td class="n hide-sm">${x.streams}</td><td class="n hide-sm">${mins(x.streamMinutes)}</td><td class="n hide-sm">${x.peakPeople}</td></tr>`)
+        .join('')}</table>`;
+
+      const cell = (n, of) => `<td class="n">${n}<span class="pct">${pctOf(n, of)}%</span></td>`;
+      $('#refs').innerHTML = d.refs.length
+        ? `<table class="funnel"><tr><th>Origem</th><th class="n">Chegaram</th><th class="n">No celular</th><th class="n">Entraram</th><th class="n">Criaram sala</th><th class="n">Transmitiram</th><th class="n">Sala c/ convidado</th><th class="n">Voltaram</th></tr>${d.refs
+            .map((r) => `<tr><td>${esc(r.ref)}</td><td class="n">${r.people}</td>${cell(r.mobile, r.people)}${cell(r.joined, r.people)}${cell(r.created, r.people)}${cell(r.streamed, r.people)}${cell(r.hosted, r.people)}${cell(r.returned, r.people)}</tr>`)
+            .join('')}</table>`
+        : '<div class="empty">Ainda sem visitas registradas.</div>';
+
+      const br = Object.entries(d.browsers || {}).sort((a, b) => b[1] - a[1]);
+      const brTotal = br.reduce((n, [, v]) => n + v, 0);
+      $('#browsers').innerHTML = br.length
+        ? `<div class="chips">${br.map(([k, v]) => `<span class="chip">${esc(k)} · ${v} (${pctOf(v, brTotal)}%)</span>`).join('')}</div>`
+        : '<div class="empty">Ainda sem dados (começa a contar a partir de agora).</div>';
+
+      const el = $('#updated');
+      el.textContent = 'atualizado ' + new Date(d.now).toLocaleTimeString('pt-BR');
+      el.classList.remove('stale');
+    }
+
+    async function load() {
+      try {
+        const r = await fetch(location.origin + '/admin/api/status', { cache: 'no-store' });
+        if (!r.ok) throw new Error(r.status);
+        render(await r.json());
+      } catch {
+        const el = $('#updated');
+        el.textContent = 'sem conexão com o servidor (máquina desligada?)';
+        el.classList.add('stale');
+      }
+    }
+    load();
+    setInterval(load, 5000);
+  </script>
+</body>
+</html>

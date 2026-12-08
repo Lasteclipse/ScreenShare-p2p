@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StreamaPraMim</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#0f1115">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Celular sem convite (ex.: veio do anúncio): explica que transmitir é no PC e ajuda a levar o link pra lá -->
+  <section id="mobile-gate" class="card gate" hidden>
+    <h1 class="brand"><img src="favicon.svg" alt="" width="34" height="34"><span>Streama<b>Pra</b>Mim</span></h1>
+    <p class="gate-title">Mostra tua tela pra galera 🎮</p>
+    <p class="muted">Grátis, sem instalar nada.</p>
+    <div class="gate-box">
+      <strong>📱 Você está no celular.</strong>
+      <span>Para <b>transmitir a tela</b>, abra no computador (Chrome ou Edge).</span>
+    </div>
+    <a id="gate-wa" class="btn-wa" href="#" target="_blank" rel="noopener">💬 Me mandar o link no WhatsApp</a>
+    <div class="gate-row">
+      <button id="gate-copy" type="button" class="secondary">📋 Copiar link</button>
+      <a id="gate-mail" class="btn-secondary" href="#">✉️ E-mail</a>
+    </div>
+    <div class="gate-or"><span>ou</span></div>
+    <button id="gate-enter" type="button" class="secondary gate-enter">Entrar mesmo assim<small>assistir e conversar por voz/câmera</small></button>
+    <ol class="gate-steps">
+      <li>Abra no PC</li>
+      <li>Mande o link pro grupo</li>
+      <li>Clique em <b>Compartilhar tela</b></li>
+    </ol>
+    <p class="legal"><a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
+  </section>
+
+  <!-- Tela de entrada -->
+  <section id="join" class="card">
+    <h1 class="brand"><img src="favicon.svg" alt="" width="34" height="34"><span>Streama<b>Pra</b>Mim</span></h1>
+    <p id="join-room" class="muted"></p>
+    <form id="join-form">
+      <label for="name">Seu nome</label>
+      <input id="name" maxlength="24" autocomplete="nickname" placeholder="Ex.: Kevin" required>
+      <div id="pass-row" hidden>
+        <label for="pass" class="with-icon"><svg class="i-lock" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="currentColor"/><path d="M5.3 7V5.2a2.7 2.7 0 0 1 5.4 0V7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg> Senha da sala</label>
+        <input id="pass" type="password" maxlength="40" autocomplete="off" placeholder="Peça para quem te mandou o link">
+      </div>
+      <button type="submit">Entrar na sala</button>
+    </form>
+    <p id="join-error" class="error" hidden></p>
+    <div class="app-only switch-join" hidden>
+          <form id="switch-join" class="room-switch" autocomplete="off">
+            <label for="switch-join-input">Entrar numa sala que já existe</label>
+            <div class="row">
+              <input id="switch-join-input" placeholder="Cole o link ou o código da sala" aria-label="Link ou código da sala">
+              <button type="submit">Entrar</button>
+            </div>
+            <p class="error small" hidden></p>
+          </form>
+    </div>
+    <a class="app-link desktop-only" href="baixar.html">💻 <span><b>App para Windows</b><br>transmita a janela do jogo com som</span></a>
+    <p class="legal"><a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
+  </section>
+
+  <!-- Sala -->
+  <section id="room" hidden>
+    <header>
+      <strong class="room-title"><img src="favicon.svg" alt="StreamaPraMim" width="22" height="22"><span id="room-name" class="room-name"></span></strong>
+      <div class="actions">
+        <div id="layout-switch" class="seg" role="group" aria-label="Layout" hidden>
+          <button data-layout="spot" title="Uma stream grande e as outras em miniatura">◧ Destaque</button>
+          <button data-layout="grid" title="Todas as streams do mesmo tamanho">▦ Grade</button>
+        </div>
+        <div class="switch-wrap app-only" hidden>
+          <button id="switch-btn" class="secondary" type="button" aria-expanded="false">Entrar em outra sala</button>
+          <div id="switch-panel" class="qpanel" role="dialog" aria-label="Entrar em outra sala" hidden>
+          <form id="switch-room" class="room-switch" autocomplete="off">
+            <label for="switch-room-input">Entrar numa sala que já existe</label>
+            <div class="row">
+              <input id="switch-room-input" placeholder="Cole o link ou o código da sala" aria-label="Link ou código da sala">
+              <button type="submit">Entrar</button>
+            </div>
+            <p class="error small" hidden></p>
+          </form>
+          </div>
+        </div>
+        <button id="copy" class="secondary">Copiar link</button>
+        <div class="quality-wrap">
+          <select id="quality" title="Qualidade da SUA transmissão" aria-label="Qualidade da transmissão"></select>
+          <button id="quality-edit" class="secondary" type="button" title="Ajustar resolução, FPS e bitrate" aria-label="Ajustar resolução, FPS e bitrate" aria-expanded="false" hidden>⚙</button>
+          <div id="quality-panel" class="qpanel" role="dialog" aria-label="Qualidade personalizada" hidden>
+            <label>Resolução <select id="q-res"></select></label>
+            <label>FPS <select id="q-fps"></select></label>
+            <label>Bitrate <select id="q-bitrate"></select></label>
+            <p class="muted small">Cada pessoa assistindo recebe uma cópia: bitrate alto pesa no <b>seu</b> upload.</p>
+            <button id="q-close" type="button" class="secondary">Pronto</button>
+          </div>
+        </div>
+        <button id="camera" class="secondary" type="button" hidden>📷 Câmera</button>
+        <button id="share">Compartilhar tela</button>
+      </div>
+    </header>
+    <div id="notice" class="notice" role="status" hidden>
+      <span></span>
+      <button type="button" aria-label="Fechar aviso" title="Fechar">✕</button>
+    </div>
+    <div class="layout">
+      <main id="stage">
+        <div id="waiting">
+          <p id="empty" class="muted">Ninguém está transmitindo agora. Clique em <b>Compartilhar tela</b> para começar.</p>
+        </div>
+        <div id="tiles"></div>
+        <div id="thumbs"></div>
+      </main>
+      <div id="side-resizer" class="resizer" role="separator" aria-orientation="vertical" title="Arraste para mudar a largura · duplo clique volta ao normal">
+        <button id="side-toggle" type="button" aria-expanded="true"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <aside class="side">
+        <h2>Na sala</h2>
+        <div id="room-lock"></div>
+        <ul id="people"></ul>
+        <section id="chat" aria-label="Chat da sala">
+          <h2>Chat</h2>
+          <ol id="chat-list" aria-live="polite"></ol>
+          <div id="emoji-panel" class="emoji-panel" role="dialog" aria-label="Escolher emoji" hidden></div>
+          <form id="chat-form" autocomplete="off">
+            <button id="emoji-btn" type="button" class="secondary" aria-label="Escolher emoji" title="Emojis" aria-expanded="false">😊</button>
+            <input id="chat-input" maxlength="300" placeholder="Mensagem para a sala…" aria-label="Mensagem para a sala">
+            <button type="submit" aria-label="Enviar mensagem" title="Enviar"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 8 14 2.5 10.5 14 8.2 9.3z" fill="currentColor"/></svg></button>
+          </form>
+        </section>
+        <p class="muted small">Clique em quem está <b>AO VIVO</b> para assistir em destaque.</p>
+        <p class="muted small keys">Atalhos: <kbd>F</kbd> tela cheia · <kbd>M</kbd> som · <kbd>↑</kbd><kbd>↓</kbd> volume · <kbd>H</kbd> ocultar pessoas · <kbd>V</kbd> microfone · <kbd>Enter</kbd> chat · arraste o canto ◢ do vídeo para mudar o tamanho</p>
+        <p class="legal"><a id="open-app" class="desktop-only" href="#" title="Abre esta mesma sala no app para Windows (precisa ter instalado)">Abrir no app</a><span class="desktop-only"> · </span><a class="desktop-only" href="baixar.html" target="_blank" rel="noopener">Baixar app</a><span class="desktop-only"> · </span><a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
+      </aside>
+    </div>
+  </section>
+
+  <div id="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

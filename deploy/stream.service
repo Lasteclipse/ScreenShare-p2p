@@ -1,0 +1,40 @@
+[Unit]
+Description=Stream (compartilhar tela com amigos)
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/stream
+ExecStart=/usr/bin/node server.js
+Restart=always
+Environment=PORT=3000
+# Só aceita conexões da própria máquina (o Caddy faz a ponte com a internet)
+Environment=HOST=127.0.0.1
+# Endereço público do site (o mesmo do Caddyfile), separado por vírgula se houver mais de um
+Environment=ORIGINS=https://SEU-DOMINIO
+# Isolamento: o app só consegue escrever em /opt/stream/data e não ganha privilégios
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/stream/data
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+# Segredos (senha do painel /admin etc.) ficam fora do código, só no servidor:
+# /etc/stream.env com a linha ADMIN_PASSWORD=...
+EnvironmentFile=-/etc/stream.env
+# Descomente depois de configurar o TURN (passo 6 do README):
+# Environment=TURN_URL=turn:SEU-DOMINIO.sslip.io:3478?transport=udp,turn:SEU-DOMINIO.sslip.io:3478?transport=tcp
+# Environment=TURN_SECRET=MESMO-SEGREDO-DO-TURNSERVER
+
+[Install]
+WantedBy=multi-user.target

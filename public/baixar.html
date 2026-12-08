@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>App para Windows · StreamaPraMim</title>
+  <meta name="description" content="Transmita a janela do jogo com som. Grátis.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <meta name="theme-color" content="#0f1115">
+  <style>
+    :root { --bg: #0f1115; --panel: #181b22; --line: #2a2f3a; --text: #e8eaf0; --muted: #8b93a7; --accent: #7c5cff; --good: #2fbf71; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+    a { color: var(--accent); }
+    .back { display: inline-block; margin-bottom: 16px; text-decoration: none; }
+    .hero { display: flex; gap: 18px; align-items: center; }
+    .hero img { width: 72px; height: 72px; flex-shrink: 0; }
+    h1 { font-size: 28px; margin: 0; line-height: 1.2; }
+    h1 + p { margin: 4px 0 0; color: var(--muted); }
+    h2 { font-size: 18px; margin: 32px 0 8px; }
+    .download { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; font-size: 17px; padding: 14px 24px; border-radius: 10px; }
+    .download:hover { filter: brightness(1.1); }
+    .meta { color: var(--muted); font-size: 14px; margin-top: 8px; }
+    .box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-top: 20px; }
+    .compare { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .compare th, .compare td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    .compare th:not(:first-child), .compare td:not(:first-child) { text-align: center; white-space: nowrap; }
+    .yes { color: var(--good); font-weight: 700; }
+    .no { color: var(--muted); }
+    ol { padding-left: 22px; }
+    li { margin: 6px 0; }
+    .warn { border-color: #6b5a1e; background: #221d0e; }
+    kbd { background: #2a2f3a; border-radius: 4px; padding: 1px 6px; font: 13px ui-monospace, monospace; }
+    #mobile { display: none; }
+    @media (max-width: 720px), (hover: none) { #mobile { display: block; } }
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">← Voltar para o StreamaPraMim</a>
+  <div class="hero">
+    <img src="favicon.svg" alt="">
+    <div>
+      <h1>StreamaPraMim para Windows</h1>
+      <p>Transmita a janela do jogo com som. Grátis.</p>
+    </div>
+  </div>
+
+  <div id="mobile" class="box warn">📱 Este app é para <b>computador com Windows</b>. Abra esta página no PC para baixar.</div>
+
+  <a class="download" id="dl" href="/download/StreamaPraMim-Setup-1.1.0.exe" download>⬇ Baixar para Windows</a>
+  <p class="meta">Versão 1.1 · cerca de 150 MB · Windows 10 (versão 2004 ou mais nova) ou 11, 64 bits</p>
+  <p class="meta">Já tem a versão 1.0? Baixe e instale de novo por cima para ganhar o "Só o som desta janela".</p>
+
+  <div class="box">
+    <table class="compare">
+      <thead><tr><th></th><th>Navegador</th><th>App</th></tr></thead>
+      <tbody>
+        <tr><td>Transmitir a tela inteira com som</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Transmitir <b>só a janela do jogo</b> com som</td><td class="no">sem som</td><td class="yes">✓</td></tr>
+        <tr><td>Mandar <b>só o som do jogo</b> (sem Discord, música, notificações)</td><td class="no">—</td><td class="yes">✓</td></tr>
+        <tr><td>Entrar nas mesmas salas que quem está no navegador</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="meta">Quem só vai assistir não precisa do app: o link da sala funciona no navegador normalmente, e todo mundo fica junto na mesma sala.</p>
+
+  <h2>Como instalar</h2>
+  <ol>
+    <li>Clique em <b>Baixar para Windows</b> e abra o arquivo baixado.</li>
+    <li>O Windows pode mostrar <b>"O Windows protegeu o computador"</b>. Isso aparece com apps novos que ainda não têm assinatura digital paga. Clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</li>
+    <li>O app instala sozinho em alguns segundos e já abre. Fica um atalho na área de trabalho.</li>
+  </ol>
+
+  <h2>Como transmitir com som</h2>
+  <ol>
+    <li>Crie a sala no app e mande o link para a galera, como no site.</li>
+    <li>Clique em <b>Compartilhar tela</b> e escolha a <b>janela do jogo</b>.</li>
+    <li>Em <b>Som</b>, deixe <b>Só o som desta janela</b> e clique em <b>Compartilhar</b>.</li>
+  </ol>
+  <div class="box">
+    <b>Opções de som:</b>
+    <ul>
+      <li><b>Só o som desta janela</b>: vai só o som do programa escolhido (o jogo). Discord, música e notificações ficam de fora.</li>
+      <li><b>Som do PC inteiro</b>: vai o som de tudo que toca no PC. O som da própria sala (vozes e streams dos amigos) não volta para eles, então ninguém ouve eco.</li>
+      <li><b>Sem som</b>: só a imagem.</li>
+    </ul>
+    Se algum jogo ficar sem som na opção "Só o som desta janela" (alguns tocam o som por outro programa, como o launcher), use "Som do PC inteiro".
+  </div>
+
+  <h2>Desinstalar</h2>
+  <p>Configurações do Windows → <b>Aplicativos</b> → StreamaPraMim → Desinstalar.</p>
+</main>
+</body>
+</html>

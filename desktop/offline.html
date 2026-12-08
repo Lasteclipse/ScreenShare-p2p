@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <title>StreamaPraMim</title>
+  <style>
+    html, body { margin: 0; height: 100%; }
+    body { background: #0f1115; color: #e8eaf0; font: 15px/1.5 system-ui, "Segoe UI", sans-serif; display: grid; place-items: center; text-align: center; }
+    p { color: #8b93a7; }
+    button { background: #7c5cff; color: #fff; border: 0; border-radius: 8px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>Sem conexão com o StreamaPraMim</h1>
+    <p>Confira a sua internet. Se ela estiver funcionando, o site pode estar fora do ar por um instante.</p>
+    <button id="retry" type="button">Tentar de novo</button>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const url = q.get('url') || '';
+    const site = /^https:\/\/[^/]+$/.test(q.get('site') || '') ? q.get('site') : '';
+    const go = () => { if (!site) return; location.href = url.startsWith(site + '/') ? url : site + '/?ref=app'; };
+    document.getElementById('retry').onclick = go;
+    setTimeout(go, 15000);
+  </script>
+</body>
+</html>

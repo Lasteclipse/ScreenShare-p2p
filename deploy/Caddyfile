@@ -1,0 +1,23 @@
+# Domínios do site. O Caddy gera o certificado HTTPS sozinho
+# (obrigatório para compartilhar tela).
+# sslip.io: IP 201.54.10.20 -> 201-54-10-20.sslip.io (funciona sem cadastro)
+SEU-DOMINIO {
+	encode gzip
+	header {
+		# Sempre HTTPS (o navegador lembra por 1 ano)
+		Strict-Transport-Security "max-age=31536000"
+		# Não revela qual servidor é
+		-Server
+	}
+	# Instalador do app para Windows: o Caddy entrega direto do disco (arquivo grande, não passa pelo Node)
+	handle /download/* {
+		header X-Content-Type-Options nosniff
+		header Cache-Control "no-cache"
+		root * /opt/stream
+		file_server
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}
+

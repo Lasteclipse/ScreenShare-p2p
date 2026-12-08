@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+  <title>O que você quer transmitir?</title>
+  <style>
+    :root { --bg: #0f1115; --panel: #181b22; --line: #2a2f3a; --text: #e8eaf0; --muted: #8b93a7; --accent: #7c5cff; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body { background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, "Segoe UI", sans-serif; display: flex; flex-direction: column; }
+    header { padding: 16px 20px 0; }
+    h1 { margin: 0 0 12px; font-size: 18px; }
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); }
+    .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: 8px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+    .tabs button[aria-selected="true"] { color: var(--text); border-color: var(--accent); }
+    main { flex: 1; overflow-y: auto; padding: 16px 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+    .src { background: var(--panel); border: 2px solid transparent; border-radius: 10px; padding: 8px; cursor: pointer; color: inherit; font: inherit; text-align: left; }
+    .src:hover { border-color: var(--line); }
+    .src[aria-pressed="true"] { border-color: var(--accent); background: rgba(124, 92, 255, .12); }
+    .src .thumb { aspect-ratio: 16 / 9; width: 100%; background: #000 center / contain no-repeat; border-radius: 6px; }
+    .src .name { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; overflow: hidden; }
+    .src .name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .src .name img { width: 16px; height: 16px; flex-shrink: 0; }
+    .empty { color: var(--muted); }
+    footer { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--line); background: var(--panel); }
+    label.audio { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    label.audio { font-weight: 600; }
+    label.audio select { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; font-weight: 400; cursor: pointer; }
+    .hint { max-width: 260px; line-height: 1.35; }
+    .hint { color: var(--muted); font-size: 12px; }
+    .spacer { flex: 1; }
+    button.btn { border: 0; border-radius: 8px; padding: 9px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+    .btn.primary { background: var(--accent); color: #fff; }
+    .btn.primary:disabled { opacity: .45; cursor: default; }
+    .btn.secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>O que você quer transmitir?</h1>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="window" aria-selected="true">Janelas</button>
+      <button role="tab" data-tab="screen" aria-selected="false">Tela inteira</button>
+    </div>
+  </header>
+  <main><div class="grid" id="grid"></div></main>
+  <footer>
+    <label class="audio">Som
+      <select id="audio">
+        <option value="app">Só o som desta janela</option>
+        <option value="system">Som do PC inteiro</option>
+        <option value="none">Sem som</option>
+      </select>
+    </label>
+    <span class="hint" id="audio-hint"></span>
+    <span class="spacer"></span>
+    <button class="btn secondary" id="cancel" type="button">Cancelar</button>
+    <button class="btn primary" id="ok" type="button" disabled>Compartilhar</button>
+  </footer>
+  <script>
+    const grid = document.getElementById('grid');
+    const ok = document.getElementById('ok');
+    const audio = document.getElementById('audio');
+    let all = [];
+    let tab = 'window';
+    let selected = null;
+    const HINTS = {
+      app: 'Vai só o som do programa escolhido (ex.: o jogo). Discord, música e notificações ficam de fora.',
+      system: 'Vai o som de tudo que toca no PC, menos as vozes e streams da própria sala.',
+      none: 'Transmite só a imagem.',
+    };
+    let wanted = 'app';
+    try { wanted = ['app', 'system', 'none'].includes(localStorage.getItem('audio-mode')) ? localStorage.getItem('audio-mode') : 'app'; } catch {}
+    // "Só o som desta janela" não existe para a tela inteira
+    function syncAudio() {
+      const appOpt = audio.querySelector('option[value="app"]');
+      appOpt.disabled = tab === 'screen';
+      audio.value = tab === 'screen' && wanted === 'app' ? 'system' : wanted;
+      document.getElementById('audio-hint').textContent = HINTS[audio.value];
+    }
+    audio.onchange = () => {
+      wanted = audio.value;
+      try { localStorage.setItem('audio-mode', wanted); } catch {}
+      syncAudio();
+    };
+    syncAudio();
+
+    function render() {
+      grid.innerHTML = '';
+      const list = all.filter((s) => (tab === 'screen') === s.screen);
+      if (!list.length) {
+        const p = document.createElement('p');
+        p.className = 'empty';
+        p.textContent = tab === 'screen' ? 'Nenhuma tela encontrada.' : 'Nenhuma janela aberta. Abra o jogo e clique em "Janelas" de novo.';
+        grid.append(p);
+      }
+      for (const s of list) {
+        const b = document.createElement('button');
+        b.className = 'src';
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(s.id === selected));
+        const t = document.createElement('div');
+        t.className = 'thumb';
+        if (s.thumb) t.style.backgroundImage = `url("${s.thumb}")`;
+        const n = document.createElement('div');
+        n.className = 'name';
+        if (s.icon) {
+          const i = document.createElement('img');
+          i.src = s.icon;
+          i.alt = '';
+          n.append(i);
+        }
+        const label = document.createElement('span');
+        label.textContent = s.screen && all.filter((x) => x.screen).length === 1 ? 'Tela inteira' : s.name;
+        label.title = s.name;
+        n.append(label);
+        b.append(t, n);
+        b.onclick = () => { selected = s.id; ok.disabled = false; render(); };
+        b.ondblclick = () => window.picker.choose(s.id, audio.value);
+        grid.append(b);
+      }
+    }
+    async function load() {
+      all = await window.picker.sources();
+      if (selected && !all.some((s) => s.id === selected)) { selected = null; ok.disabled = true; }
+      render();
+    }
+    for (const b of document.querySelectorAll('[data-tab]')) {
+      b.onclick = () => {
+        tab = b.dataset.tab;
+        for (const x of document.querySelectorAll('[data-tab]')) x.setAttribute('aria-selected', String(x === b));
+        selected = null;
+        ok.disabled = true;
+        syncAudio();
+        load();
+      };
+    }
+    ok.onclick = () => selected && window.picker.choose(selected, audio.value);
+    document.getElementById('cancel').onclick = () => window.picker.cancel();
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') window.picker.cancel();
+      if (e.key === 'Enter' && selected) window.picker.choose(selected, audio.value);
+    });
+    load();
+    // Janelas abertas depois aparecem sozinhas
+    setInterval(load, 3000);
+  </script>
+</body>
+</html>
